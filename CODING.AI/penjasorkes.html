@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Penjasorkes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .pulse-success {
+            animation: pulseSuccess 0.6s ease-in-out;
+        }
+        
+        @keyframes pulseSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); background-color: #10b981; }
+            100% { transform: scale(1); }
+        }
+        
+        .sports-bg {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+        }
+        
+        .sports-card {
+            background: linear-gradient(45deg, #ffffff 0%, #f8fafc 100%);
+            border: 3px solid #3b82f6;
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="sports-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2 floating">⚽ Game Edukasi Penjasorkes</h1>
+            <p class="text-xl text-blue-100">Uji pengetahuan olahraga dan kesehatanmu!</p>
+        </div>
+        
+        <!-- Score Board -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white/20 backdrop-blur-lg rounded-2xl p-6 text-center">
+                <div class="flex items-center justify-center space-x-8">
+                    <div>
+                        <p class="text-blue-100 text-sm">Skor</p>
+                        <p id="score" class="text-3xl font-bold text-white">0</p>
+                    </div>
+                    <div>
+                        <p class="text-blue-100 text-sm">Level</p>
+                        <p id="level" class="text-3xl font-bold text-yellow-300">1</p>
+                    </div>
+                    <div>
+                        <p class="text-blue-100 text-sm">Energi</p>
+                        <p id="lives" class="text-3xl font-bold text-red-300">💪💪💪</p>
+                    </div>
+                    <div>
+                        <p class="text-blue-100 text-sm">Soal</p>
+                        <p id="questionCounter" class="text-3xl font-bold text-green-300">1/15</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Area -->
+        <div class="max-w-4xl mx-auto">
+            <div id="gameCard" class="sports-card rounded-3xl shadow-2xl p-8 mb-6">
+                <!-- Question Section -->
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4 floating" id="categoryIcon">🏀</div>
+                    <div class="bg-blue-100 rounded-lg p-3 mb-4 inline-block">
+                        <p class="text-sm font-semibold text-blue-800" id="category">Olahraga Bola</p>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800 mb-4 leading-relaxed" id="question">
+                        Berapa jumlah pemain dalam satu tim bola basket di lapangan?
+                    </h2>
+                </div>
+                
+                <!-- Answer Options -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <button class="answer-btn bg-red-500 hover:bg-red-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 text-left" onclick="checkAnswer(this, false)">
+                        A. 4 pemain
+                    </button>
+                    <button class="answer-btn bg-green-500 hover:bg-green-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 text-left" onclick="checkAnswer(this, true)">
+                        B. 5 pemain
+                    </button>
+                    <button class="answer-btn bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 text-left" onclick="checkAnswer(this, false)">
+                        C. 6 pemain
+                    </button>
+                    <button class="answer-btn bg-purple-500 hover:bg-purple-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 text-left" onclick="checkAnswer(this, false)">
+                        D. 7 pemain
+                    </button>
+                </div>
+                
+                <!-- Feedback -->
+                <div id="feedback" class="text-center text-lg font-semibold h-8"></div>
+                
+                <!-- Explanation -->
+                <div id="explanation" class="bg-blue-50 rounded-lg p-4 mt-4 hidden">
+                    <h4 class="font-semibold text-blue-800 mb-2">💡 Penjelasan:</h4>
+                    <p class="text-blue-700 text-sm" id="explanationText"></p>
+                </div>
+            </div>
+            
+            <!-- Next Button -->
+            <div class="text-center">
+                <button id="nextBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 opacity-0 pointer-events-none" onclick="nextQuestion()">
+                    Soal Berikutnya 🏃‍♂️
+                </button>
+            </div>
+        </div>
+        
+        <!-- Game Over Modal -->
+        <div id="gameOverModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50">
+            <div class="bg-white rounded-3xl p-8 max-w-md mx-4 text-center bounce-in">
+                <div class="text-6xl mb-4" id="gameOverIcon">🏆</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4" id="gameOverTitle">Selamat!</h2>
+                <p class="text-lg text-gray-600 mb-2">Skor Akhir: <span id="finalScore" class="font-bold text-blue-600">0</span></p>
+                <p class="text-lg text-gray-600 mb-2">Level Tercapai: <span id="finalLevel" class="font-bold text-purple-600">1</span></p>
+                <p class="text-lg text-gray-600 mb-6">Benar: <span id="correctAnswers" class="font-bold text-green-600">0</span>/15</p>
+                <div id="achievement" class="bg-yellow-100 rounded-lg p-3 mb-4 hidden">
+                    <p class="text-yellow-800 font-semibold" id="achievementText"></p>
+                </div>
+                <button class="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-bold py-3 px-8 rounded-xl transition-all duration-200 transform hover:scale-105" onclick="restartGame()">
+                    Main Lagi 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        const questions = [
+            {
+                category: "Olahraga Bola",
+                icon: "🏀",
+                question: "Berapa jumlah pemain dalam satu tim bola basket di lapangan?",
+                options: ["A. 4 pemain", "B. 5 pemain", "C. 6 pemain", "D. 7 pemain"],
+                correct: 1,
+                explanation: "Dalam permainan bola basket, setiap tim memiliki 5 pemain di lapangan: 1 point guard, 1 shooting guard, 1 small forward, 1 power forward, dan 1 center."
+            },
+            {
+                category: "Kesehatan",
+                icon: "❤️",
+                question: "Berapa kali minimal kita harus berolahraga dalam seminggu untuk menjaga kesehatan?",
+                options: ["A. 1 kali", "B. 2 kali", "C. 3 kali", "D. 7 kali"],
+                correct: 2,
+                explanation: "WHO merekomendasikan olahraga minimal 3 kali seminggu dengan durasi 30 menit untuk menjaga kesehatan tubuh."
+            },
+            {
+                category: "Olahraga Bola",
+                icon: "⚽",
+                question: "Berapa lama waktu normal dalam satu pertandingan sepak bola?",
+                options: ["A. 80 menit", "B. 90 menit", "C. 100 menit", "D. 120 menit"],
+                correct: 1,
+                explanation: "Pertandingan sepak bola berlangsung 90 menit yang terbagi menjadi 2 babak, masing-masing 45 menit, ditambah injury time."
+            },
+            {
+                category: "Atletik",
+                icon: "🏃‍♂️",
+                question: "Nomor lari jarak pendek dalam atletik disebut?",
+                options: ["A. Marathon", "B. Sprint", "C. Middle distance", "D. Cross country"],
+                correct: 1,
+                explanation: "Sprint adalah lari jarak pendek yang meliputi nomor 100m, 200m, dan 400m dengan kecepatan maksimal."
+            },
+            {
+                category: "Kebugaran",
+                icon: "💪",
+                question: "Latihan untuk meningkatkan kekuatan otot perut adalah?",
+                options: ["A. Push up", "B. Sit up", "C. Pull up", "D. Squat"],
+                correct: 1,
+                explanation: "Sit up adalah latihan yang fokus melatih otot perut (abdominal) untuk meningkatkan kekuatan core."
+            },
+            {
+                category: "Olahraga Air",
+                icon: "🏊‍♂️",
+                question: "Gaya renang yang paling cepat adalah?",
+                options: ["A. Gaya bebas", "B. Gaya punggung", "C. Gaya dada", "D. Gaya kupu-kupu"],
+                correct: 0,
+                explanation: "Gaya bebas (freestyle) adalah gaya renang tercepat karena gerakan yang efisien dan hambatan air yang minimal."
+            },
+            {
+                category: "Olahraga Raket",
+                icon: "🏸",
+                question: "Dalam permainan bulu tangkis, shuttlecock yang baik terbuat dari?",
+                options: ["A. Plastik", "B. Bulu angsa", "C. Karet", "D. Kain"],
+                correct: 1,
+                explanation: "Shuttlecock berkualitas tinggi terbuat dari bulu angsa karena memberikan stabilitas dan kontrol terbaik saat terbang."
+            },
+            {
+                category: "Kesehatan",
+                icon: "🧘‍♀️",
+                question: "Manfaat utama dari pemanasan sebelum olahraga adalah?",
+                options: ["A. Menambah berat badan", "B. Mencegah cedera", "C. Mengurangi stamina", "D. Mempercepat lelah"],
+                correct: 1,
+                explanation: "Pemanasan penting untuk mempersiapkan otot dan sendi, meningkatkan aliran darah, dan mencegah cedera saat berolahraga."
+            },
+            {
+                category: "Olahraga Bola",
+                icon: "🏐",
+                question: "Tinggi net bola voli untuk putra adalah?",
+                options: ["A. 2,24 meter", "B. 2,43 meter", "C. 2,50 meter", "D. 2,60 meter"],
+                correct: 1,
+                explanation: "Tinggi net bola voli untuk putra adalah 2,43 meter, sedangkan untuk putri adalah 2,24 meter."
+            },
+            {
+                category: "Atletik",
+                icon: "🏃‍♀️",
+                question: "Teknik start yang digunakan dalam lari jarak pendek adalah?",
+                options: ["A. Start berdiri", "B. Start jongkok", "C. Start melayang", "D. Start duduk"],
+                correct: 1,
+                explanation: "Start jongkok (crouch start) digunakan dalam lari sprint karena memberikan dorongan awal yang maksimal."
+            },
+            {
+                category: "Kebugaran",
+                icon: "🏋️‍♂️",
+                question: "Latihan yang baik untuk meningkatkan daya tahan kardiovaskular adalah?",
+                options: ["A. Angkat beban", "B. Jogging", "C. Yoga", "D. Stretching"],
+                correct: 1,
+                explanation: "Jogging adalah latihan aerobik yang efektif meningkatkan daya tahan jantung dan paru-paru (kardiovaskular)."
+            },
+            {
+                category: "Olahraga Raket",
+                icon: "🎾",
+                question: "Dalam tenis, skor 40-40 disebut?",
+                options: ["A. Game point", "B. Match point", "C. Deuce", "D. Advantage"],
+                correct: 2,
+                explanation: "Deuce adalah kondisi skor 40-40 dalam tenis, di mana pemain harus unggul 2 poin berturut-turut untuk memenangkan game."
+            },
+            {
+                category: "Kesehatan",
+                icon: "🥗",
+                question: "Nutrisi yang paling dibutuhkan tubuh setelah berolahraga adalah?",
+                options: ["A. Lemak", "B. Protein", "C. Vitamin", "D. Mineral"],
+                correct: 1,
+                explanation: "Protein sangat penting setelah olahraga untuk memperbaiki dan membangun kembali otot yang rusak selama latihan."
+            },
+            {
+                category: "Olahraga Bela Diri",
+                icon: "🥋",
+                question: "Olahraga bela diri yang berasal dari Jepang adalah?",
+                options: ["A. Taekwondo", "B. Karate", "C. Muay Thai", "D. Boxing"],
+                correct: 1,
+                explanation: "Karate adalah seni bela diri yang berasal dari Jepang, berkembang dari seni bela diri Okinawa."
+            },
+            {
+                category: "Olahraga Tim",
+                icon: "🏑",
+                question: "Dalam permainan hoki, berapa jumlah pemain dalam satu tim di lapangan?",
+                options: ["A. 9 pemain", "B. 10 pemain", "C. 11 pemain", "D. 12 pemain"],
+                correct: 2,
+                explanation: "Dalam hoki lapangan, setiap tim memiliki 11 pemain di lapangan termasuk 1 penjaga gawang."
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let level = 1;
+        let lives = 3;
+        let correctCount = 0;
+        let gameActive = true;
+        
+        // Load question
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                gameOver();
+                return;
+            }
+            
+            const question = questions[currentQuestion];
+            
+            document.getElementById('categoryIcon').textContent = question.icon;
+            document.getElementById('category').textContent = question.category;
+            document.getElementById('question').textContent = question.question;
+            document.getElementById('questionCounter').textContent = `${currentQuestion + 1}/${questions.length}`;
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach((btn, index) => {
+                btn.textContent = question.options[index];
+                btn.onclick = () => checkAnswer(btn, index === question.correct);
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed', 'ring-4', 'ring-green-400');
+            });
+            
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('explanation').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('opacity-0', 'pointer-events-none');
+        }
+        
+        // Check answer
+        function checkAnswer(button, isCorrect) {
+            if (!gameActive) return;
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            const feedback = document.getElementById('feedback');
+            const explanation = document.getElementById('explanation');
+            const explanationText = document.getElementById('explanationText');
+            
+            // Disable all buttons
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+            
+            // Show correct answer
+            buttons.forEach((btn, index) => {
+                if (index === questions[currentQuestion].correct) {
+                    btn.classList.add('ring-4', 'ring-green-400');
+                }
+            });
+            
+            if (isCorrect) {
+                button.classList.add('pulse-success');
+                feedback.textContent = '🎉 Benar! Kamu hebat!';
+                feedback.className = 'text-center text-lg font-semibold h-8 text-green-600';
+                score += 10 * level;
+                correctCount++;
+                document.getElementById('score').textContent = score;
+                
+                // Level up every 5 correct answers
+                if (correctCount % 5 === 0) {
+                    level++;
+                    document.getElementById('level').textContent = level;
+                }
+            } else {
+                button.classList.add('shake');
+                feedback.textContent = '❌ Salah! Jangan menyerah, terus belajar!';
+                feedback.className = 'text-center text-lg font-semibold h-8 text-red-600';
+                lives--;
+                updateLives();
+                
+                if (lives <= 0) {
+                    setTimeout(() => gameOver(), 2000);
+                    return;
+                }
+            }
+            
+            // Show explanation
+            explanationText.textContent = questions[currentQuestion].explanation;
+            explanation.classList.remove('hidden');
+            
+            // Show next button
+            setTimeout(() => {
+                document.getElementById('nextBtn').classList.remove('opacity-0', 'pointer-events-none');
+            }, 1500);
+        }
+        
+        // Update lives display
+        function updateLives() {
+            const livesDisplay = document.getElementById('lives');
+            livesDisplay.textContent = '💪'.repeat(lives) + '😴'.repeat(3 - lives);
+        }
+        
+        // Next question
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+        
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            const modal = document.getElementById('gameOverModal');
+            const icon = document.getElementById('gameOverIcon');
+            const title = document.getElementById('gameOverTitle');
+            const achievement = document.getElementById('achievement');
+            const achievementText = document.getElementById('achievementText');
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalLevel').textContent = level;
+            document.getElementById('correctAnswers').textContent = correctCount;
+            
+            // Determine achievement
+            if (correctCount === questions.length) {
+                icon.textContent = '🏆';
+                title.textContent = 'Juara Penjasorkes!';
+                achievementText.textContent = '🌟 Atlet Sempurna - Pengetahuan 100%!';
+                achievement.classList.remove('hidden');
+            } else if (correctCount >= 12) {
+                icon.textContent = '🥇';
+                title.textContent = 'Atlet Hebat!';
+                achievementText.textContent = '⭐ Juara Olahraga - Pengetahuan luar biasa!';
+                achievement.classList.remove('hidden');
+            } else if (correctCount >= 8) {
+                icon.textContent = '🥈';
+                title.textContent = 'Olahragawan Baik!';
+                achievementText.textContent = '🏃‍♂️ Atlet Muda - Terus berlatih!';
+                achievement.classList.remove('hidden');
+            } else if (correctCount >= 5) {
+                icon.textContent = '🥉';
+                title.textContent = 'Pemula Olahraga!';
+                achievementText.textContent = '💪 Calon Atlet - Semangat belajar!';
+                achievement.classList.remove('hidden');
+            } else {
+                icon.textContent = '🏃‍♂️';
+                title.textContent = 'Tetap Semangat!';
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        // Restart game
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            level = 1;
+            lives = 3;
+            correctCount = 0;
+            gameActive = true;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            updateLives();
+            
+            const modal = document.getElementById('gameOverModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            
+            // Shuffle questions for replay
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+            
+            loadQuestion();
+        }
+        
+        // Initialize game
+        loadQuestion();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9789a23c54b93dfb',t:'MTc1Njc4MDczMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

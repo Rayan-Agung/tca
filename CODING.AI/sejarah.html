@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game Edukasi Sejarah - Canva Code</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --glass: rgba(255,255,255,.12); --border: rgba(255,255,255,.18); }
+    html, body { height: 100%; }
+    body { font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .glass { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); }
+    .shine { background: conic-gradient(from 180deg at 50% 50%, rgba(255,255,255,.16), transparent 30%, rgba(255,255,255,.14) 60%, transparent 85%); }
+    .btn { transition: transform .12s ease, box-shadow .2s ease; }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .tab-active { background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%); color: white; box-shadow: 0 10px 20px rgba(6,182,212,.35), 0 6px 12px rgba(139,92,246,.25); }
+    .drop-hint { outline: 2px dashed rgba(255,255,255,.45); outline-offset: 4px; }
+    .confetti { position: fixed; top: 0; left: 0; width: 100%; height: 0; pointer-events: none; z-index: 9999; }
+    .confetti span { position: absolute; top: -12px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+    @keyframes fall { to { transform: translateY(110vh) rotate(600deg); opacity: 1; } }
+    .year-badge { background: linear-gradient(135deg,#22d3ee55,#a78bfa55); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-900 via-indigo-900 to-fuchsia-800 text-white selection:bg-white/30 selection:text-indigo-900">
+  <div class="confetti" id="confetti"></div>
+
+  <div class="relative">
+    <!-- Ambient blobs -->
+    <div class="absolute inset-0 opacity-40 pointer-events-none">
+      <div class="w-[900px] h-[900px] rounded-full blur-3xl bg-sky-400/20 absolute -top-48 -left-40"></div>
+      <div class="w-[820px] h-[820px] rounded-full blur-3xl bg-fuchsia-400/20 absolute -bottom-48 -right-10"></div>
+    </div>
+
+    <header class="relative z-10 max-w-6xl mx-auto px-6 pt-10">
+      <div class="glass rounded-3xl p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-xl">
+        <div class="flex items-start gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-purple-500 to-fuchsia-600 flex items-center justify-center shadow-lg">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M5 5h14M7 9h10M9 13h6M7 18h10" stroke="white" stroke-width="1.6" stroke-linecap="round" opacity=".95"/>
+          </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Game Edukasi Sejarah</h1>
+            <p class="text-white/85 mt-1">Belajar sejarah lewat permainan: timeline, tokoh, dan kuis cepat.</p>
+            <p class="text-white/70 text-xs mt-1">Catatan: fitur audio/pelafalan tidak disertakan karena Canva Code belum mendukung audio.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-1 text-sm">
+            <span class="inline-flex items-center gap-1 bg-white/10 rounded-full px-3 py-1">🗓️ <span class="font-semibold">Timeline</span></span>
+            <span class="inline-flex items-center gap-1 bg-white/10 rounded-full px-3 py-1">🎖️ <span class="font-semibold">Tokoh</span></span>
+            <span class="inline-flex items-center gap-1 bg-white/10 rounded-full px-3 py-1">🧠 <span class="font-semibold">Kuis</span></span>
+          </div>
+          <button id="resetAll" class="btn bg-white/15 hover:bg-white/25 rounded-xl px-4 py-2 text-sm font-semibold">Mulai Ulang</button>
+        </div>
+      </div>
+
+      <nav class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button data-tab="timeline" class="tab-btn btn glass hover:bg-white/20 rounded-2xl p-4 text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl shine flex items-center justify-center">🗓️</div>
+            <div>
+              <div class="font-semibold">Susun Timeline</div>
+              <div class="text-white/80 text-sm">Urutkan peristiwa berdasarkan tahun</div>
+            </div>
+          </div>
+        </button>
+        <button data-tab="tokoh" class="tab-btn btn glass hover:bg-white/20 rounded-2xl p-4 text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl shine flex items-center justify-center">🎖️</div>
+            <div>
+              <div class="font-semibold">Cocokkan Tokoh</div>
+              <div class="text-white/80 text-sm">Seret tokoh ke pencapaiannya</div>
+            </div>
+          </div>
+        </button>
+        <button data-tab="kuis" class="tab-btn btn glass hover:bg-white/20 rounded-2xl p-4 text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl shine flex items-center justify-center">🧠</div>
+            <div>
+              <div class="font-semibold">Kuis Cepat</div>
+              <div class="text-white/80 text-sm">Jawab pilihan ganda</div>
+            </div>
+          </div>
+        </button>
+      </nav>
+    </header>
+
+    <main class="relative z-10 max-w-6xl mx-auto px-6 pb-16 mt-6">
+      <!-- TAB: Timeline -->
+      <section id="tab-timeline" class="tab glass rounded-3xl p-6 md:p-8 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl md:text-2xl font-bold">Susun Timeline Peristiwa</h2>
+          <div class="text-sm bg-white/10 rounded-full px-3 py-1">Urutkan dari tahun terlama → terbaru</div>
+        </div>
+        <p class="text-white/80 mt-1 text-sm">Ketuk kartu peristiwa untuk memindahkannya ke “Urutan Anda”.</p>
+
+        <div class="mt-4 glass rounded-2xl p-4">
+          <div class="text-sm text-white/80">Rentang Tahun</div>
+          <div id="tlRange" class="font-semibold mt-1"></div>
+        </div>
+
+        <div class="mt-4">
+          <div class="text-sm text-white/80">Urutan Anda</div>
+          <div id="tlOutput" class="min-h-[56px] glass rounded-xl p-3 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="mt-4">
+          <div class="text-sm text-white/80">Kartu Peristiwa</div>
+          <div id="tlPool" class="glass rounded-xl p-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div id="tlMsg" class="mt-4 text-sm"></div>
+        <div class="mt-4 flex items-center gap-3">
+          <button id="tlClear" class="btn rounded-xl px-4 py-2 bg-white/15 hover:bg-white/25 font-semibold">Hapus</button>
+          <button id="tlCheck" class="btn rounded-xl px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold">Cek</button>
+          <button id="tlNext" class="btn rounded-xl px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold">Soal Berikutnya</button>
+          <button id="tlReveal" class="btn rounded-xl px-4 py-2 bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-semibold">Tampilkan Jawaban</button>
+        </div>
+      </section>
+
+      <!-- TAB: Tokoh -->
+      <section id="tab-tokoh" class="tab glass rounded-3xl p-6 md:p-8 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl md:text-2xl font-bold">Cocokkan Tokoh dengan Pencapaiannya</h2>
+          <div class="text-sm bg-white/10 rounded-full px-3 py-1">Seret nama tokoh ke deskripsi yang sesuai</div>
+        </div>
+        <p class="text-white/80 mt-1 text-sm">Jika sudah selesai, tekan Cek Hasil.</p>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <div class="text-sm text-white/80 mb-2">Nama Tokoh</div>
+            <div id="tkList" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+          <div class="space-y-3" id="tkDropList"></div>
+        </div>
+
+        <div id="tkMsg" class="mt-4 text-sm"></div>
+        <div class="mt-4 flex items-center gap-3">
+          <button id="tkShuffle" class="btn rounded-xl px-4 py-2 bg-white/15 hover:bg-white/25 font-semibold">Acak Lagi</button>
+          <button id="tkCheck" class="btn rounded-xl px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold">Cek Hasil</button>
+        </div>
+      </section>
+
+      <!-- TAB: Kuis -->
+      <section id="tab-kuis" class="tab glass rounded-3xl p-6 md:p-8 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl md:text-2xl font-bold">Kuis Cepat Sejarah</h2>
+          <div class="text-sm">Soal <b id="qNow">1</b>/<b id="qMax">5</b></div>
+        </div>
+        <p class="text-white/80 mt-1 text-sm">Pilih jawaban yang paling tepat.</p>
+
+        <div class="mt-5 w-full h-3 rounded-full bg-white/10 overflow-hidden">
+          <div id="quizBar" class="h-3 bg-gradient-to-r from-sky-400 to-fuchsia-400 rounded-full" style="width:0%"></div>
+        </div>
+
+        <div id="quizCard" class="mt-6 glass rounded-2xl p-5">
+          <div id="quizSoal" class="font-semibold"></div>
+          <div id="quizOpsi" class="mt-4 grid sm:grid-cols-2 gap-3"></div>
+          <div id="quizMsg" class="mt-3 text-sm"></div>
+          <div class="mt-4 flex items-center gap-3">
+            <button id="quizSkip" class="btn rounded-xl px-4 py-2 bg-white/15 hover:bg-white/25 font-semibold">Lewati</button>
+            <button id="quizNext" class="btn rounded-xl px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold">Lanjut</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Confetti
+    function celebrate() {
+      const container = document.getElementById('confetti');
+      const colors = ['#f59e0b','#ef4444','#3b82f6','#22c55e','#a855f7','#06b6d4','#f472b6'];
+      const count = 80;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('span');
+        s.style.left = Math.random()*100 + 'vw';
+        s.style.background = colors[Math.floor(Math.random()*colors.length)];
+        s.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+        s.style.animationDuration = (6 + Math.random()*3) + 's';
+        s.style.animationDelay = (Math.random()*0.3) + 's';
+        s.style.opacity = '0.9';
+        container.appendChild(s);
+        setTimeout(()=> s.remove(), 10000);
+      }
+    }
+
+    // Tabs
+    const tabs = {
+      'timeline': document.getElementById('tab-timeline'),
+      'tokoh': document.getElementById('tab-tokoh'),
+      'kuis': document.getElementById('tab-kuis')
+    };
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    function activateTab(key) {
+      Object.entries(tabs).forEach(([k, el]) => el.classList.toggle('hidden', k !== key));
+      tabButtons.forEach(b => b.classList.toggle('tab-active', b.dataset.tab === key));
+    }
+    tabButtons.forEach(btn => btn.addEventListener('click', ()=> activateTab(btn.dataset.tab)));
+    activateTab('timeline');
+
+    document.getElementById('resetAll').addEventListener('click', ()=>{
+      initTimeline(true);
+      initTokoh();
+      initQuiz(true);
+      document.getElementById('tlMsg').textContent='';
+      document.getElementById('tkMsg').textContent='';
+      document.getElementById('quizMsg').textContent='';
+      activateTab('timeline');
+    });
+
+    // ========= Timeline =========
+    const tlSets = [
+      {
+        hint:'Pergerakan Nasional Indonesia (1908–1945)',
+        events:[
+          { y:1908, t:'Budi Utomo berdiri' },
+          { y:1928, t:'Sumpah Pemuda' },
+          { y:1942, t:'Pendudukan Jepang' },
+          { y:1945, t:'Proklamasi Kemerdekaan' }
+        ]
+      },
+      {
+        hint:'Pergolakan 1960-an hingga Reformasi',
+        events:[
+          { y:1965, t:'G30S/PKI' },
+          { y:1967, t:'Awal Orde Baru' },
+          { y:1998, t:'Reformasi' },
+          { y:2002, t:'Amandemen UUD selesai' }
+        ]
+      },
+      {
+        hint:'Dunia: Revolusi & Perang',
+        events:[
+          { y:1776, t:'Kemerdekaan AS' },
+          { y:1789, t:'Revolusi Prancis' },
+          { y:1914, t:'Perang Dunia I dimulai' },
+          { y:1945, t:'PD II berakhir' }
+        ]
+      }
+    ];
+    let tlState = { i:0, chosen:[] };
+
+    function shuffle(arr){
+      const a = arr.slice();
+      for (let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    function initTimeline(full=false){
+      tlState = { i:0, chosen:[] };
+      renderTimeline();
+      if (full) document.getElementById('tlMsg').textContent='';
+    }
+
+    function renderTimeline(){
+      const item = tlSets[tlState.i];
+      const pool = document.getElementById('tlPool');
+      const out = document.getElementById('tlOutput');
+      const years = item.events.map(e=>e.y);
+      document.getElementById('tlRange').textContent = `${Math.min(...years)} – ${Math.max(...years)} | ${item.hint}`;
+      pool.innerHTML = ''; out.innerHTML = '';
+      const cards = shuffle(item.events);
+      cards.forEach((ev, idx)=>{
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'btn glass rounded-xl p-3 text-left hover:bg-white/20';
+        c.dataset.key = 'pool-'+idx;
+        c.innerHTML = `
+          <div class="font-semibold">${ev.t}</div>
+          <div class="text-xs mt-1 year-badge inline-flex px-2 py-0.5 rounded-full">${ev.y}</div>
+        `;
+        c.addEventListener('click', ()=>{
+          const clone = c.cloneNode(true);
+          clone.classList.add('bg-sky-500/20');
+          clone.addEventListener('click', ()=>{
+            clone.remove();
+            pool.appendChild(c);
+            tlState.chosen = Array.from(out.children).map(x=>x.querySelector('.year-badge').textContent.trim());
+          });
+          out.appendChild(clone);
+          c.remove();
+          tlState.chosen = Array.from(out.children).map(x=>x.querySelector('.year-badge').textContent.trim());
+        });
+        pool.appendChild(c);
+      });
+    }
+
+    document.getElementById('tlClear').addEventListener('click', ()=>{
+      const out = document.getElementById('tlOutput');
+      const pool = document.getElementById('tlPool');
+      const tokens = Array.from(out.children);
+      tokens.forEach(clone=>{
+        const title = clone.querySelector('.font-semibold').textContent;
+        const year = clone.querySelector('.year-badge').textContent.trim();
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'btn glass rounded-xl p-3 text-left hover:bg-white/20';
+        back.innerHTML = `<div class="font-semibold">${title}</div><div class="text-xs mt-1 year-badge inline-flex px-2 py-0.5 rounded-full">${year}</div>`;
+        back.addEventListener('click', ()=>{
+          const c2 = back.cloneNode(true);
+          c2.classList.add('bg-sky-500/20');
+          c2.addEventListener('click', ()=>{
+            c2.remove(); pool.appendChild(back);
+            tlState.chosen = Array.from(out.children).map(x=>x.querySelector('.year-badge').textContent.trim());
+          });
+          out.appendChild(c2);
+          back.remove();
+          tlState.chosen = Array.from(out.children).map(x=>x.querySelector('.year-badge').textContent.trim());
+        });
+        pool.appendChild(back);
+      });
+      out.innerHTML = '';
+      tlState.chosen = [];
+      document.getElementById('tlMsg').textContent='';
+    });
+
+    document.getElementById('tlCheck').addEventListener('click', ()=>{
+      const item = tlSets[tlState.i];
+      const targetYears = item.events.map(e=>e.y).sort((a,b)=>a-b);
+      const userYears = tlState.chosen.map(Number);
+      const msg = document.getElementById('tlMsg');
+      if (userYears.length !== targetYears.length){
+        msg.innerHTML = '<span class="text-yellow-200">Lengkapi semua urutan dulu ya.</span>';
+        return;
+      }
+      const ok = targetYears.every((y,i)=> y === userYears[i]);
+      if (ok) { msg.innerHTML = '<span class="text-emerald-300 font-semibold">Tepat! Urutannya benar 🎉</span>'; celebrate(); }
+      else {
+        msg.innerHTML = `<span class="text-rose-200">Belum tepat. Coba tukar posisi beberapa peristiwa.</span><br><span class="text-white/75 text-xs">Urutan Anda: ${userYears.join(' → ')}</span>`;
+      }
+    });
+
+    document.getElementById('tlNext').addEventListener('click', ()=>{
+      tlState.i = (tlState.i + 1) % tlSets.length;
+      tlState.chosen = [];
+      renderTimeline();
+      document.getElementById('tlMsg').textContent='';
+    });
+
+    document.getElementById('tlReveal').addEventListener('click', ()=>{
+      const item = tlSets[tlState.i];
+      const out = document.getElementById('tlOutput');
+      const pool = document.getElementById('tlPool');
+      out.innerHTML = ''; pool.innerHTML = '';
+      const sorted = item.events.slice().sort((a,b)=>a.y-b.y);
+      sorted.forEach(ev=>{
+        const c = document.createElement('div');
+        c.className = 'glass rounded-xl p-3 text-left bg-sky-500/20';
+        c.innerHTML = `<div class="font-semibold">${ev.t}</div><div class="text-xs mt-1 year-badge inline-flex px-2 py-0.5 rounded-full">${ev.y}</div>`;
+        out.appendChild(c);
+      });
+      tlState.chosen = sorted.map(e=>String(e.y));
+      document.getElementById('tlMsg').innerHTML = '<span class="text-sky-200">Ini contoh urutan yang benar.</span>';
+    });
+
+    initTimeline();
+
+    // ========= Tokoh =========
+    const tokohPairs = [
+      { id:'soekarno', name:'Ir. Soekarno', desc:'Proklamator & Presiden pertama RI' },
+      { id:'hatta', name:'Moh. Hatta', desc:'Proklamator & Wakil Presiden pertama' },
+      { id:'kartini', name:'R.A. Kartini', desc:'Pelopor emansipasi perempuan' },
+      { id:'diponegoro', name:'Pangeran Diponegoro', desc:'Pemimpin Perang Jawa (1825–1830)' },
+      { id:'gajahmada', name:'Gajah Mada', desc:'Sumpah Palapa, Majapahit' },
+      { id:'cutnyakdien', name:'Cut Nyak Dien', desc:'Pahlawan Perang Aceh' }
+    ];
+    let tkState = { map:{} };
+
+    function makeTokohCard(item){
+      const card = document.createElement('div');
+      card.className = 'glass rounded-xl p-3 cursor-grab active:cursor-grabbing btn';
+      card.draggable = true;
+      card.dataset.id = item.id;
+      card.innerHTML = `<div class="font-semibold">${item.name}</div><div class="text-xs text-white/80 mt-1">Seret ke deskripsi →</div>`;
+      card.addEventListener('dragstart', e=>{
+        e.dataTransfer.setData('text/plain', item.id);
+        setTimeout(()=> card.classList.add('opacity-60'), 0);
+      });
+      card.addEventListener('dragend', ()=> card.classList.remove('opacity-60'));
+      return card;
+    }
+
+    function makeDrop(desc, id){
+      const wrap = document.createElement('div');
+      wrap.className = 'glass rounded-2xl p-4';
+      wrap.dataset.id = id;
+      wrap.innerHTML = `
+        <div class="text-sm text-white/80 mb-2">Deskripsi</div>
+        <div class="font-medium">${desc}</div>
+        <div class="mt-3"><div class="target glass rounded-lg p-2 text-xs text-white/70">Taruh nama tokoh di sini</div></div>
+      `;
+      const target = wrap.querySelector('.target');
+      wrap.addEventListener('dragover', e=>{ e.preventDefault(); wrap.classList.add('drop-hint'); });
+      wrap.addEventListener('dragleave', ()=> wrap.classList.remove('drop-hint'));
+      wrap.addEventListener('drop', e=>{
+        e.preventDefault(); wrap.classList.remove('drop-hint');
+        const idTokoh = e.dataTransfer.getData('text/plain');
+        const dragged = document.querySelector(`[data-id="${idTokoh}"][draggable="true"]`);
+        if (dragged) {
+          target.innerHTML = '';
+          const clone = dragged.cloneNode(true);
+          clone.draggable = false;
+          clone.classList.remove('cursor-grab');
+          clone.classList.add('bg-emerald-500/20','border','border-emerald-400/30');
+          target.appendChild(clone);
+          tkState.map[idTokoh] = wrap.dataset.id; // map tokoh -> target
+        }
+      });
+      return wrap;
+    }
+
+    function initTokoh(){
+      tkState.map = {};
+      const list = document.getElementById('tkList');
+      const drops = document.getElementById('tkDropList');
+      list.innerHTML = ''; drops.innerHTML = '';
+      shuffle(tokohPairs).forEach(p=> list.appendChild(makeTokohCard(p)) );
+      shuffle(tokohPairs).forEach(p=> drops.appendChild(makeDrop(p.desc, p.id)) );
+      document.getElementById('tkMsg').textContent='';
+    }
+
+    document.getElementById('tkShuffle').addEventListener('click', ()=> initTokoh());
+    document.getElementById('tkCheck').addEventListener('click', ()=>{
+      let benar = 0;
+      Object.entries(tkState.map).forEach(([tokoh, target])=>{ if (tokoh === target) benar++; });
+      const total = tokohPairs.length;
+      const msg = document.getElementById('tkMsg');
+      if (benar === total) { msg.innerHTML = '<span class="text-emerald-300 font-semibold">Sempurna! Semua pasangan tepat 🎉</span>'; celebrate(); }
+      else if (benar === 0) { msg.innerHTML = '<span class="text-yellow-200">Belum ada yang tepat. Ayo coba lagi.</span>'; }
+      else { msg.innerHTML = `<span class="text-sky-200">Benar <b>${benar}</b> dari ${total}. Perbaiki sisanya!</span>`; }
+    });
+
+    initTokoh();
+
+    // ========= Kuis =========
+    const quizData = [
+      { q:'Teks Proklamasi Indonesia dibacakan pada tanggal...', a:['17 Agustus 1945','1 Juni 1945','28 Oktober 1928','20 Mei 1908'], c:0, note:'Proklamasi dibacakan Soekarno-Hatta di Jl. Pegangsaan Timur No. 56.' },
+      { q:'Organisasi pergerakan nasional pertama di Indonesia adalah...', a:['Sarekat Islam','Budi Utomo','Indische Partij','Perhimpunan Indonesia'], c:1, note:'Budi Utomo berdiri 20 Mei 1908.' },
+      { q:'Sumpah Palapa dikaitkan dengan tokoh...', a:['Hayam Wuruk','Gajah Mada','Raden Wijaya','Airlangga'], c:1, note:'Gajah Mada bertekad mempersatukan Nusantara.' },
+      { q:'Peristiwa Reformasi Indonesia terjadi pada tahun...', a:['1997','1998','1999','2000'], c:1, note:'Krisis dan perubahan politik puncak pada Mei 1998.' },
+      { q:'Revolusi Prancis dimulai pada tahun...', a:['1789','1776','1815','1917'], c:0, note:'Penyerbuan Bastille 14 Juli 1789.' }
+    ];
+    let quizState = { i:0, pilih:null, skor:0 };
+
+    function renderQuiz(){
+      const total = quizData.length;
+      document.getElementById('qNow').textContent = quizState.i+1;
+      document.getElementById('qMax').textContent = total;
+      document.getElementById('quizBar').style.width = ((quizState.i)/total)*100 + '%';
+
+      const soal = quizData[quizState.i];
+      document.getElementById('quizSoal').textContent = soal.q;
+      const wrap = document.getElementById('quizOpsi');
+      wrap.innerHTML = '';
+      soal.a.forEach((opt, idx)=>{
+        const b = document.createElement('button');
+        b.className = 'btn rounded-xl px-4 py-3 bg-white/10 hover:bg-white/20 text-left';
+        b.innerHTML = `<span class="font-semibold mr-2">${String.fromCharCode(65+idx)}.</span> ${opt}`;
+        b.addEventListener('click', ()=>{
+          quizState.pilih = idx;
+          [...wrap.children].forEach(ch => ch.classList.remove('ring-2','ring-sky-300','bg-white/20'));
+          b.classList.add('ring-2','ring-sky-300','bg-white/20');
+          document.getElementById('quizMsg').textContent = '';
+        });
+        wrap.appendChild(b);
+      });
+      document.getElementById('quizMsg').textContent = '';
+    }
+
+    function initQuiz(full=false){
+      quizState = { i:0, pilih:null, skor:0 };
+      renderQuiz();
+      if (full) document.getElementById('quizMsg').textContent='';
+    }
+
+    document.getElementById('quizNext').addEventListener('click', ()=>{
+      const soal = quizData[quizState.i];
+      const msg = document.getElementById('quizMsg');
+      if (quizState.pilih == null){
+        msg.innerHTML = '<span class="text-yellow-200">Pilih jawaban dulu ya.</span>';
+        return;
+      }
+      if (quizState.pilih === soal.c){
+        quizState.skor++;
+        msg.innerHTML = '<span class="text-emerald-300 font-semibold">Benar! ✨</span>';
+      } else {
+        msg.innerHTML = `<span class="text-rose-200">Kurang tepat. Jawaban: <b>${String.fromCharCode(65+soal.c)}. ${soal.a[soal.c]}</b><br><span class="text-white/80">Catatan: ${soal.note}</span></span>`;
+      }
+      setTimeout(()=>{
+        quizState.i++;
+        quizState.pilih = null;
+        if (quizState.i >= quizData.length){
+          const total = quizData.length;
+          document.getElementById('quizBar').style.width = '100%';
+          const card = document.getElementById('quizCard');
+          card.innerHTML = `
+            <div class="text-xl font-bold">Hasil Kuis</div>
+            <div class="mt-2 text-white/90">Skor kamu: <b>${quizState.skor}</b> dari <b>${total}</b></div>
+            <div class="mt-3">${ badgeQuiz(quizState.skor, total) }</div>
+            <div class="mt-5 flex items-center gap-3">
+              <button id="quizAgain" class="btn rounded-xl px-4 py-2 bg-white/15 hover:bg-white/25 font-semibold">Ulangi</button>
+              <button id="toTimeline" class="btn rounded-xl px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold">Coba Susun Timeline</button>
+            </div>
+          `;
+          if (quizState.skor === total) celebrate();
+          document.getElementById('quizAgain').addEventListener('click', ()=> initQuiz(true));
+          document.getElementById('toTimeline').addEventListener('click', ()=> activateTab('timeline'));
+        } else {
+          renderQuiz();
+        }
+      }, 700);
+    });
+
+    document.getElementById('quizSkip').addEventListener('click', ()=>{
+      quizState.i = Math.min(quizState.i+1, quizData.length-1);
+      quizState.pilih = null;
+      renderQuiz();
+    });
+
+    function badgeQuiz(skor, total){
+      const pct = skor/total;
+      if (pct === 1) return '<span class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 text-emerald-100 rounded-xl px-3 py-2">🏆 Sempurna!</span>';
+      if (pct >= .6) return '<span class="inline-flex items-center gap-2 bg-sky-500/20 border border-sky-400/30 text-sky-100 rounded-xl px-3 py-2">✨ Keren, lanjutkan!</span>';
+      return '<span class="inline-flex items-center gap-2 bg-yellow-500/20 border border-yellow-400/30 text-yellow-100 rounded-xl px-3 py-2">🌱 Terus berlatih!</span>';
+    }
+
+    initQuiz();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fcfe15e086d4de',t:'MTc1Nzk5MDM1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

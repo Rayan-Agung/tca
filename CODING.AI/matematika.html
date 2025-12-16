@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Matematika</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .pulse-correct {
+            animation: pulseCorrect 0.6s ease-in-out;
+        }
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); background-color: rgb(34, 197, 94); }
+            50% { transform: scale(1.1); background-color: rgb(22, 163, 74); }
+            100% { transform: scale(1); background-color: rgb(34, 197, 94); }
+        }
+        .float-up {
+            animation: floatUp 2s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        .timer-warning {
+            animation: timerPulse 1s ease-in-out infinite;
+        }
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2 drop-shadow-lg">🧮 Game Edukasi</h1>
+            <h2 class="text-2xl md:text-3xl font-semibold text-yellow-200 mb-4">Matematika</h2>
+            <div class="bg-white/20 backdrop-blur-sm rounded-xl p-4 inline-block">
+                <div class="flex items-center justify-center gap-6 text-white">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="score">0</div>
+                        <div class="text-sm">Skor</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="level">1</div>
+                        <div class="text-sm">Level</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="streak">0</div>
+                        <div class="text-sm">Beruntun</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="timer">30</div>
+                        <div class="text-sm">Detik</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Mode Selection -->
+        <div class="max-w-4xl mx-auto mb-6" id="modeSelection">
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <h3 class="text-2xl font-bold text-gray-800 text-center mb-6">Pilih Mode Permainan</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="startGame('easy')" class="bg-green-500 hover:bg-green-600 text-white font-bold py-6 px-8 rounded-xl transition-all duration-200 transform hover:scale-105">
+                        <div class="text-3xl mb-2">😊</div>
+                        <div class="text-xl mb-2">Mode Mudah</div>
+                        <div class="text-sm">Penjumlahan & Pengurangan (1-20)</div>
+                    </button>
+                    <button onclick="startGame('medium')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-6 px-8 rounded-xl transition-all duration-200 transform hover:scale-105">
+                        <div class="text-3xl mb-2">🤔</div>
+                        <div class="text-xl mb-2">Mode Sedang</div>
+                        <div class="text-sm">Semua Operasi (1-50)</div>
+                    </button>
+                    <button onclick="startGame('hard')" class="bg-red-500 hover:bg-red-600 text-white font-bold py-6 px-8 rounded-xl transition-all duration-200 transform hover:scale-105">
+                        <div class="text-3xl mb-2">🔥</div>
+                        <div class="text-xl mb-2">Mode Sulit</div>
+                        <div class="text-sm">Semua Operasi (1-100)</div>
+                    </button>
+                    <button onclick="startGame('challenge')" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-6 px-8 rounded-xl transition-all duration-200 transform hover:scale-105">
+                        <div class="text-3xl mb-2">⚡</div>
+                        <div class="text-xl mb-2">Mode Tantangan</div>
+                        <div class="text-sm">Waktu Terbatas (15 detik)</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div class="max-w-4xl mx-auto" id="gameArea" style="display: none;">
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl shadow-2xl p-8 mb-6 bounce-in" id="questionCard">
+                <div class="text-center mb-8">
+                    <div class="text-lg text-gray-600 mb-4" id="operation">Penjumlahan</div>
+                    <div class="text-5xl md:text-6xl font-bold text-gray-800 mb-4" id="question">5 + 3 = ?</div>
+                    <div class="text-lg text-gray-600" id="difficulty">Level 1</div>
+                </div>
+
+                <!-- Answer Input -->
+                <div class="text-center mb-6">
+                    <input type="number" id="answerInput" class="text-3xl font-bold text-center border-4 border-blue-300 rounded-xl py-4 px-6 w-48 focus:border-blue-500 focus:outline-none" placeholder="?" autofocus>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center mb-6">
+                    <button onclick="checkAnswer()" id="submitBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 text-xl">
+                        ✓ Jawab
+                    </button>
+                </div>
+
+                <!-- Quick Answer Buttons (for easy mode) -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="quickAnswers" style="display: none;">
+                </div>
+            </div>
+
+            <!-- Feedback -->
+            <div class="text-center mb-6" id="feedback"></div>
+
+            <!-- Progress Bar -->
+            <div class="bg-white/20 backdrop-blur-sm rounded-xl p-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-white font-semibold">Progress</span>
+                    <span class="text-white font-semibold" id="progress-text">0/10</span>
+                </div>
+                <div class="bg-white/30 rounded-full h-3">
+                    <div class="bg-yellow-400 h-3 rounded-full transition-all duration-500" id="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Back to Menu -->
+            <div class="text-center mt-6">
+                <button onclick="backToMenu()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-xl transition-all duration-200">
+                    ← Kembali ke Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = '';
+        let currentQuestion = 0;
+        let score = 0;
+        let level = 1;
+        let streak = 0;
+        let questionsPerLevel = 10;
+        let timeLeft = 30;
+        let timerInterval;
+        let currentAnswer = 0;
+        let operations = ['+', '-', '×', '÷'];
+        let operationNames = ['Penjumlahan', 'Pengurangan', 'Perkalian', 'Pembagian'];
+
+        function startGame(mode) {
+            currentMode = mode;
+            currentQuestion = 0;
+            score = 0;
+            level = 1;
+            streak = 0;
+            
+            // Set timer based on mode
+            if (mode === 'challenge') {
+                timeLeft = 15;
+            } else {
+                timeLeft = 30;
+            }
+            
+            document.getElementById('modeSelection').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            
+            updateDisplay();
+            generateQuestion();
+            startTimer();
+        }
+
+        function generateQuestion() {
+            let num1, num2, operation, operationSymbol;
+            
+            // Determine operation based on mode and level
+            if (currentMode === 'easy') {
+                operation = Math.random() < 0.5 ? 0 : 1; // Only + and -
+                operationSymbol = operations[operation];
+                num1 = Math.floor(Math.random() * 20) + 1;
+                num2 = Math.floor(Math.random() * 20) + 1;
+                
+                if (operation === 1 && num2 > num1) { // Ensure positive results for subtraction
+                    [num1, num2] = [num2, num1];
+                }
+            } else {
+                let maxNum = currentMode === 'medium' ? 50 : 100;
+                operation = Math.floor(Math.random() * 4);
+                operationSymbol = operations[operation];
+                
+                if (operation === 3) { // Division
+                    num2 = Math.floor(Math.random() * 12) + 1;
+                    num1 = num2 * (Math.floor(Math.random() * 10) + 1);
+                } else {
+                    num1 = Math.floor(Math.random() * maxNum) + 1;
+                    num2 = Math.floor(Math.random() * maxNum) + 1;
+                    
+                    if (operation === 1 && num2 > num1) {
+                        [num1, num2] = [num2, num1];
+                    }
+                }
+            }
+            
+            // Calculate answer
+            switch (operation) {
+                case 0: currentAnswer = num1 + num2; break;
+                case 1: currentAnswer = num1 - num2; break;
+                case 2: currentAnswer = num1 * num2; break;
+                case 3: currentAnswer = num1 / num2; break;
+            }
+            
+            // Update display
+            document.getElementById('operation').textContent = operationNames[operation];
+            document.getElementById('question').textContent = `${num1} ${operationSymbol} ${num2} = ?`;
+            document.getElementById('difficulty').textContent = `Level ${level}`;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            
+            // Show quick answers for easy mode
+            if (currentMode === 'easy') {
+                generateQuickAnswers();
+            } else {
+                document.getElementById('quickAnswers').style.display = 'none';
+            }
+            
+            // Add bounce animation
+            document.getElementById('questionCard').classList.remove('bounce-in');
+            setTimeout(() => {
+                document.getElementById('questionCard').classList.add('bounce-in');
+            }, 10);
+        }
+
+        function generateQuickAnswers() {
+            const quickAnswersDiv = document.getElementById('quickAnswers');
+            quickAnswersDiv.style.display = 'grid';
+            quickAnswersDiv.innerHTML = '';
+            
+            let answers = [currentAnswer];
+            
+            // Generate 3 wrong answers
+            while (answers.length < 4) {
+                let wrongAnswer = currentAnswer + Math.floor(Math.random() * 21) - 10;
+                if (wrongAnswer !== currentAnswer && wrongAnswer > 0 && !answers.includes(wrongAnswer)) {
+                    answers.push(wrongAnswer);
+                }
+            }
+            
+            // Shuffle answers
+            answers.sort(() => Math.random() - 0.5);
+            
+            answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.textContent = answer;
+                btn.className = 'bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105';
+                btn.onclick = () => selectQuickAnswer(answer);
+                quickAnswersDiv.appendChild(btn);
+            });
+        }
+
+        function selectQuickAnswer(answer) {
+            document.getElementById('answerInput').value = answer;
+            checkAnswer();
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            const feedbackDiv = document.getElementById('feedback');
+            
+            if (isNaN(userAnswer)) {
+                feedbackDiv.innerHTML = `
+                    <div class="bg-yellow-500 text-white px-6 py-3 rounded-xl inline-block font-semibold bounce-in">
+                        ⚠️ Masukkan angka yang valid!
+                    </div>
+                `;
+                return;
+            }
+            
+            if (userAnswer === currentAnswer) {
+                // Correct answer
+                let points = 10 + (streak * 2) + (level * 5);
+                if (currentMode === 'challenge') points *= 2;
+                
+                score += points;
+                streak++;
+                
+                feedbackDiv.innerHTML = `
+                    <div class="bg-green-500 text-white px-6 py-3 rounded-xl inline-block font-semibold bounce-in">
+                        🎉 Benar! +${points} poin
+                    </div>
+                `;
+                
+                // Show floating points
+                showFloatingPoints(points);
+                
+            } else {
+                // Wrong answer
+                streak = 0;
+                document.getElementById('questionCard').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('questionCard').classList.remove('shake');
+                }, 500);
+                
+                feedbackDiv.innerHTML = `
+                    <div class="bg-red-500 text-white px-6 py-3 rounded-xl inline-block font-semibold bounce-in">
+                        ❌ Salah! Jawaban yang benar: ${currentAnswer}
+                    </div>
+                `;
+            }
+            
+            updateDisplay();
+            
+            // Check level progression
+            if ((currentQuestion + 1) % questionsPerLevel === 0) {
+                level++;
+                setTimeout(() => {
+                    feedbackDiv.innerHTML += `
+                        <div class="bg-purple-500 text-white px-6 py-3 rounded-xl inline-block font-semibold bounce-in mt-2">
+                            🎊 Naik ke Level ${level}!
+                        </div>
+                    `;
+                }, 1000);
+            }
+            
+            // Next question
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < 50) { // 50 questions total
+                    generateQuestion();
+                    feedbackDiv.innerHTML = '';
+                } else {
+                    endGame();
+                }
+            }, 2500);
+        }
+
+        function showFloatingPoints(points) {
+            const floatingDiv = document.createElement('div');
+            floatingDiv.textContent = `+${points}`;
+            floatingDiv.className = 'fixed text-3xl font-bold text-yellow-400 float-up pointer-events-none z-50';
+            floatingDiv.style.left = '50%';
+            floatingDiv.style.top = '40%';
+            floatingDiv.style.transform = 'translateX(-50%)';
+            document.body.appendChild(floatingDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(floatingDiv);
+            }, 2000);
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 5) {
+                    document.getElementById('timer').classList.add('timer-warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateDisplay() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('progress-text').textContent = `${currentQuestion}/50`;
+            document.getElementById('progress-bar').style.width = `${(currentQuestion / 50) * 100}%`;
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            
+            let performance = '';
+            if (score >= 2000) performance = '🏆 Luar Biasa!';
+            else if (score >= 1500) performance = '🥇 Sangat Baik!';
+            else if (score >= 1000) performance = '🥈 Baik!';
+            else if (score >= 500) performance = '🥉 Cukup Baik!';
+            else performance = '💪 Terus Berlatih!';
+            
+            document.getElementById('questionCard').innerHTML = `
+                <div class="text-center">
+                    <div class="text-6xl mb-4">🎯</div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">${performance}</h2>
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6 rounded-xl mb-6">
+                        <div class="text-2xl font-bold mb-2">Skor Akhir: ${score}</div>
+                        <div class="text-lg mb-1">Level Tertinggi: ${level}</div>
+                        <div class="text-lg mb-1">Soal Dijawab: ${currentQuestion}</div>
+                        <div class="text-lg">Streak Terbaik: ${streak}</div>
+                    </div>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="startGame(currentMode)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105">
+                            🔄 Main Lagi
+                        </button>
+                        <button onclick="backToMenu()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105">
+                            📋 Menu Utama
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('feedback').innerHTML = '';
+        }
+
+        function backToMenu() {
+            clearInterval(timerInterval);
+            document.getElementById('modeSelection').style.display = 'block';
+            document.getElementById('gameArea').style.display = 'none';
+            
+            // Reset values
+            currentQuestion = 0;
+            score = 0;
+            level = 1;
+            streak = 0;
+            timeLeft = 30;
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('level').textContent = '1';
+            document.getElementById('streak').textContent = '0';
+            document.getElementById('timer').textContent = '30';
+            document.getElementById('timer').classList.remove('timer-warning');
+        }
+
+        // Allow Enter key to submit answer
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('gameArea').style.display !== 'none') {
+                checkAnswer();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987068c5900d6010',t:'MTc1OTIwMDU5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
